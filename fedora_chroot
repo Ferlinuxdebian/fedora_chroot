@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# Verifica se as partições raiz, boot e boot/efi estão montadas!
+if [[ -d /mnt/boot/efi/EFI && \
+      -d /mnt/boot/loader  && \
+      -f /mnt/etc/os-release ]]
+then
+    # Realiza os binds em /proc
+    for i in            \
+      "/dev /mnt/dev"   \
+      "/proc /mnt/proc" \
+      "/sys /mnt/sys"   \
+      "/run /mnt/run"
+    do
+        sudo mount -o rbind $i
+    done
+
+    # Realiza o chroot
+    sudo chroot /mnt
+else
+    echo "Você não montou as partições corretamente!"
+    exit 1
+fi
